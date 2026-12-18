@@ -2,11 +2,11 @@
 
 Builds VersaTiles containers from [Mapterhorn](https://mapterhorn.com)'s global DEM, the remote [`planet.pmtiles`](https://download.mapterhorn.com/planet.pmtiles) (z0–12, already [Terrarium-encoded](https://github.com/tilezen/joerd/blob/master/docs/formats.md#terrarium) WebP), and writes them as [`.versatiles`](https://github.com/versatiles-org/versatiles-spec) containers to `OUTPUT_DIR`:
 
-| Target      | Container                     | Contents                                                                                                             |
-| ----------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `elevation` | `elevation-raster.versatiles` | The DEM tiles unchanged, with our metadata (`dem/terrarium`)                                                         |
-| `hillshade` | `hillshade-raster.versatiles` | Transparent RGBA WebP hillshading (`dem_hillshade`), shaded like MapLibre's `hillshade` layer, to lay over a basemap |
-| `contours`  | `contour-vector.versatiles`   | Contour lines as vector tiles (`dem_contour`), zoom 4–14, see [Contour lines](#contour-lines)                        |
+| Target      | Container                     | Contents                                                                                                                                                                            |
+| ----------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `elevation` | `elevation-raster.versatiles` | The DEM tiles unchanged, with our metadata (`dem/terrarium`)                                                                                                                        |
+| `hillshade` | `hillshade-raster.versatiles` | Transparent RGBA WebP hillshading ([`dem_hillshade`](https://versatiles.org/versatiles-rs/vpl/dem_hillshade.html)), shaded like MapLibre's `hillshade` layer, to lay over a basemap |
+| `contours`  | `contour-vector.versatiles`   | Contour lines as vector tiles ([`dem_contour`](https://versatiles.org/versatiles-rs/vpl/dem_contour.html)), zoom 4–14, see [Contour lines](#contour-lines)                          |
 
 The pipelines are in [`src/pipelines.ts`](src/pipelines.ts). The conversion runs in-process through the [`@versatiles/versatiles-rs`](https://www.npmjs.com/package/@versatiles/versatiles-rs) Node module, which builds the output beside the destination and renames it into place only once it is complete, so a crash never leaves a half-written container behind.
 
@@ -123,7 +123,7 @@ One layer, `contours`, with one feature per height. `ele` is the height in metre
 | 13    | 50 m   | 250 m  |
 | 14    | 20 m   | 100 m  |
 
-Mapterhorn's planet ends at zoom 12, so the pipeline creates the DEM tiles for zoom 13 and 14 with `dem_overscale`. Above 14, MapLibre enlarges the zoom 14 tiles.
+Mapterhorn's planet ends at zoom 12, so the pipeline creates the DEM tiles for zoom 13 and 14 with [`dem_overscale`](https://versatiles.org/versatiles-rs/vpl/dem_overscale.html). Above 14, MapLibre enlarges the zoom 14 tiles.
 
 Contour lines are jagged, and with MapLibre's defaults about half of the labels go missing where a line bends, so set `symbol-spacing` and `text-max-angle`. `text-pitch-alignment: viewport` keeps the heights readable on tilted 3D maps. The font has to be one that your style's `glyphs` offer:
 
