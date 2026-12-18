@@ -6,6 +6,7 @@ Builds VersaTiles containers from [Mapterhorn](https://mapterhorn.com)'s global 
 | ----------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `elevation` | `elevation-raster.versatiles` | The DEM tiles unchanged, with our metadata (`dem/terrarium`)                                                         |
 | `hillshade` | `hillshade-raster.versatiles` | Transparent RGBA WebP hillshading (`dem_hillshade`), shaded like MapLibre's `hillshade` layer, to lay over a basemap |
+| `contours`  | `contour-vector.versatiles`   | Contour lines as vector tiles (`dem_contour`), zoom 4–14, see [Contour lines](#contour-lines)                        |
 
 The pipelines are in [`src/pipelines.ts`](src/pipelines.ts). The conversion runs in-process through the [`@versatiles/versatiles-rs`](https://www.npmjs.com/package/@versatiles/versatiles-rs) Node module, which builds the output beside the destination and renames it into place only once it is complete, so a crash never leaves a half-written container behind.
 
@@ -51,6 +52,7 @@ npm run generate
 # Generate one container
 npm run generate:elevation
 npm run generate:hillshade
+npm run generate:contours
 
 # Check the pipelines and write them to data/, without converting anything
 npm run generate -- --dry-run
@@ -73,6 +75,7 @@ Which container to use:
 
 - **Elevation** for 3D terrain, hillshading that MapLibre computes in the browser (light direction and colours set in the style), and colour relief.
 - **Hillshade** for a fixed relief overlay on a basemap: a plain `raster` layer, with no DEM decoding in the browser.
+- **Contour lines** for heights on a topographic or outdoor map, as `line` and `symbol` layers.
 
 Serve a container with [`versatiles serve`](https://github.com/versatiles-org/versatiles-rs), e.g. `versatiles serve hillshade-raster.versatiles`, and point MapLibre at its TileJSON, `/tiles/<name>/tiles.json`. The elevation tiles are hosted at <https://tiles.versatiles.org/tiles/elevation-raster/tiles.json>; the old name `elevation` still works as an alias.
 
@@ -105,6 +108,59 @@ map.addSource('elevation-hillshade', dem);
 map.addSource('elevation-terrain', dem);
 map.addLayer({ id: 'hillshade', type: 'hillshade', source: 'elevation-hillshade' }, firstSymbol);
 map.setTerrain({ source: 'elevation-terrain', exaggeration: 1 });
+```
+
+### Contour lines
+
+One layer, `contours`, with one feature per height. `ele` is the height in metres and `level` is 1 for major lines and 0 for minor ones, as in [maplibre-contour](https://github.com/onthegomap/maplibre-contour), so styles written for it work. There is no line at 0 m, which would follow every dike near sea level rather than the coast.
+
+| Zoom  | Minor  | Major  |
+| ----- | ------ | ------ |
+| 4–8   | 1000 m | 1000 m |
+| 9     | 500 m  | 1000 m |
+| 10–11 | 200 m  | 1000 m |
+| 12    | 100 m  | 500 m  |
+| 13    | 50 m   | 250 m  |
+| 14    | 20 m   | 100 m  |
+
+Mapterhorn's planet ends at zoom 12, so the pipeline creates the DEM tiles for zoom 13 and 14 with `dem_overscale`. Above 14, MapLibre enlarges the zoom 14 tiles.
+
+Contour lines are jagged, and with MapLibre's defaults about half of the labels go missing where a line bends, so set `symbol-spacing` and `text-max-angle`. `text-pitch-alignment: viewport` keeps the heights readable on tilted 3D maps. The font has to be one that your style's `glyphs` offer:
+
+```js
+map.addSource('contours', { type: 'vector', url: 'https://your-server/tiles/contour-vector/tiles.json' });
+map.addLayer(
+	{
+		id: 'contour-lines',
+		type: 'line',
+		source: 'contours',
+		'source-layer': 'contours',
+		paint: {
+			'line-color': '#000000',
+			'line-opacity': ['case', ['>=', ['get', 'level'], 1], 0.45, 0.25],
+			'line-width': ['case', ['>=', ['get', 'level'], 1], 1.1, 0.6],
+		},
+	},
+	firstSymbol,
+);
+map.addLayer({
+	id: 'contour-labels',
+	type: 'symbol',
+	source: 'contours',
+	'source-layer': 'contours',
+	filter: ['>=', ['get', 'level'], 1],
+	layout: {
+		'symbol-placement': 'line',
+		'symbol-spacing': ['step', ['zoom'], 100, 13, 250],
+		'text-field': ['concat', ['to-string', ['get', 'ele']], ' m'],
+		'text-font': ['noto_sans_regular'],
+		'text-max-angle': 40,
+		'text-padding': 20,
+		'text-pitch-alignment': 'viewport',
+		'text-size': 11,
+	},
+	paint: { 'text-color': '#333333', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 },
+});
 ```
 
 ## Development

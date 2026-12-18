@@ -16,13 +16,14 @@ describe('TARGETS', () => {
 		expect(Object.values(TARGETS).map((target) => target.filename)).toEqual([
 			'elevation-raster.versatiles',
 			'hillshade-raster.versatiles',
+			'contour-vector.versatiles',
 		]);
 	});
 });
 
 describe('selectTargets', () => {
 	it('selects all targets when none are named', () => {
-		expect(selectTargets([])).toEqual(['elevation', 'hillshade']);
+		expect(selectTargets([])).toEqual(['elevation', 'hillshade', 'contours']);
 	});
 
 	it('keeps named targets once each, in the given order', () => {
@@ -30,11 +31,15 @@ describe('selectTargets', () => {
 	});
 
 	it('rejects unknown targets', () => {
-		expect(() => selectTargets(['contours'])).toThrow('Unknown target: contours');
+		expect(() => selectTargets(['contour'])).toThrow('Unknown target: contour');
 	});
 });
 
 describe('TARGETS', () => {
+	it('compresses the vector tiles of the contour lines, which dem_contour leaves uncompressed', () => {
+		expect(TARGETS.contours.compress).toBe('brotli');
+	});
+
 	it('gives every target its own file name', () => {
 		const filenames = Object.values(TARGETS).map((target) => target.filename);
 		expect(new Set(filenames).size).toBe(filenames.length);

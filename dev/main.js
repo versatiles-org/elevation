@@ -2,9 +2,47 @@ import { Map, NavigationControl, ScaleControl } from '/maplibre/maplibre-gl.mjs'
 
 const BASEMAP_STYLE = 'https://tiles.versatiles.org/assets/styles/colorful/style.json';
 
-// Both containers are 512px tiles up to Mapterhorn's highest zoom level.
+// Both raster containers are 512px tiles up to Mapterhorn's highest zoom level.
 const TILE_SIZE = 512;
 const MAX_ZOOM = 12;
+
+// The contour lines start at zoom 4 and end at 14, as in `contourPipeline`.
+const CONTOUR_MIN_ZOOM = 4;
+const CONTOUR_MAX_ZOOM = 14;
+
+// Lines and height labels as the README shows them: neutral over a coloured
+// basemap, labels on major lines only, readable on tilted 3D maps.
+const CONTOUR_LAYERS = [
+	{
+		id: 'contour-lines',
+		type: 'line',
+		source: 'contours',
+		'source-layer': 'contours',
+		paint: {
+			'line-color': '#000000',
+			'line-opacity': ['case', ['>=', ['get', 'level'], 1], 0.45, 0.25],
+			'line-width': ['case', ['>=', ['get', 'level'], 1], 1.1, 0.6],
+		},
+	},
+	{
+		id: 'contour-labels',
+		type: 'symbol',
+		source: 'contours',
+		'source-layer': 'contours',
+		filter: ['>=', ['get', 'level'], 1],
+		layout: {
+			'symbol-placement': 'line',
+			'symbol-spacing': ['step', ['zoom'], 100, 13, 250],
+			'text-field': ['concat', ['to-string', ['get', 'ele']], ' m'],
+			'text-font': ['noto_sans_regular'],
+			'text-max-angle': 40,
+			'text-padding': 20,
+			'text-pitch-alignment': 'viewport',
+			'text-size': 11,
+		},
+		paint: { 'text-color': '#333333', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 },
+	},
+];
 
 const tiles = (name) => [`${location.origin}/tiles/${name}/{z}/{x}/{y}`];
 
@@ -42,6 +80,16 @@ map.on('load', () => {
 		firstSymbol,
 	);
 
+	map.addSource('contours', {
+		type: 'vector',
+		tiles: tiles('contours'),
+		minzoom: CONTOUR_MIN_ZOOM,
+		maxzoom: CONTOUR_MAX_ZOOM,
+	});
+	// The lines lie on the ground like the shading; the labels go on top.
+	map.addLayer(CONTOUR_LAYERS[0], firstSymbol);
+	map.addLayer(CONTOUR_LAYERS[1]);
+
 	const panel = document.getElementById('panel');
 	const apply = () => {
 		const on = (name) => panel.elements.namedItem(name).checked;
@@ -49,6 +97,7 @@ map.on('load', () => {
 		for (const id of basemapLayers) map.setLayoutProperty(id, 'visibility', visibility(on('basemap')));
 		map.setLayoutProperty('hillshade', 'visibility', visibility(on('hillshade')));
 		map.setLayoutProperty('native', 'visibility', visibility(on('native')));
+		for (const { id } of CONTOUR_LAYERS) map.setLayoutProperty(id, 'visibility', visibility(on('contours')));
 		map.setTerrain(on('terrain') ? { source: 'elevation-terrain', exaggeration: 1 } : null);
 	};
 	panel.addEventListener('change', apply);

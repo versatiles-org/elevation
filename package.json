@@ -6,9 +6,10 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/dev.ts",
-    "generate":"tsx src/generate.ts",
+    "generate": "tsx src/generate.ts",
     "generate:elevation": "tsx src/generate.ts elevation",
     "generate:hillshade": "tsx src/generate.ts hillshade",
+		"generate:contours": "tsx src/generate.ts contours",
     "check": "npm run check:format && npm run check:lint && npm run check:types && npm test",
     "check:format": "prettier --check .",
     "check:lint": "eslint src/",
@@ -37,6 +38,6 @@
     "fsevents": true
   },
   "dependencies": {
-    "@versatiles/versatiles-rs": "^5.17.0"
+    "@versatiles/versatiles-rs": "^5.18.0"
   }
 }

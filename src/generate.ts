@@ -3,7 +3,7 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { convert, type MessageData, type ProgressData } from '@versatiles/versatiles-rs';
 import { DATA_DIR, loadEnvFile, outputPath, readConfig } from './config.js';
-import { elevationPipeline, hillshadePipeline, pipelineProblems } from './pipelines.js';
+import { contourPipeline, elevationPipeline, hillshadePipeline, pipelineProblems } from './pipelines.js';
 
 /**
  * Generates the elevation containers from Mapterhorn's global DEM
@@ -19,11 +19,17 @@ export interface Target {
 	filename: string;
 	/** The VPL pipeline that produces it from the Mapterhorn source. */
 	pipeline(sourceUrl: string): string;
+	/**
+	 * How to compress the tiles. Without it they keep the compression the
+	 * pipeline gives them, which for vector tiles from `dem_contour` is none.
+	 */
+	compress?: 'brotli' | 'gzip';
 }
 
 export const TARGETS: Record<string, Target> = {
 	elevation: { filename: 'elevation-raster.versatiles', pipeline: elevationPipeline },
 	hillshade: { filename: 'hillshade-raster.versatiles', pipeline: hillshadePipeline },
+	contours: { filename: 'contour-vector.versatiles', pipeline: contourPipeline, compress: 'brotli' },
 };
 
 /** Parse `--bbox west,south,east,north` in WGS84 degrees. */
@@ -178,7 +184,12 @@ export async function main(): Promise<void> {
 		if (problems.length > 0) {
 			throw new Error(`Pipeline "${name}" is invalid:\n  ${problems.join('\n  ')}`);
 		}
-		jobs.push({ name, vplPath, output: args.output ?? outputPath(config.outputDir, target.filename) });
+		jobs.push({
+			name,
+			vplPath,
+			output: args.output ?? outputPath(config.outputDir, target.filename),
+			compress: target.compress,
+		});
 	}
 
 	if (args.dryRun) {
@@ -186,7 +197,7 @@ export async function main(): Promise<void> {
 		return;
 	}
 
-	for (const { name, vplPath, output } of jobs) {
+	for (const { name, vplPath, output, compress } of jobs) {
 		// versatiles builds the output beside the destination and renames it into
 		// place only once it is complete, locally and over SFTP alike, so a crash
 		// never leaves a corrupt container at the real path.
@@ -195,7 +206,7 @@ export async function main(): Promise<void> {
 		await convert(
 			vplPath,
 			output,
-			{ sshIdentity: args.sshIdentity, bbox: args.bbox, maxZoom: args.maxZoom },
+			{ sshIdentity: args.sshIdentity, bbox: args.bbox, maxZoom: args.maxZoom, compress },
 			createProgressLogger((line) => {
 				console.log(line);
 			}),
