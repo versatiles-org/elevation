@@ -28,12 +28,12 @@ describe('hillshadePipeline', () => {
 });
 
 describe('contourPipeline', () => {
-	it('overscales the terrarium DEM to zoom 14 and draws contour lines with fixed intervals', () => {
+	it('overscales the terrarium DEM to zoom 13 and draws contour lines with fixed intervals', () => {
 		expect(contourPipeline(URL)).toBe(
 			[
 				"from_container filename='https://example.com/a.pmtiles'",
-				'| dem_overscale level_max=14 encoding=terrarium',
-				"| dem_contour intervals='4:1000/1000,9:500/1000,10:200/1000,12:100/500,13:50/250,14:20/100'",
+				'| dem_overscale level_max=13 encoding=terrarium',
+				"| dem_contour intervals='4:1000/1000,9:500/1000,10:200/1000,12:100/500,13:50/250'",
 				"| meta_update name='Contour lines' description='Contour lines based on Mapterhorn'",
 			].join('\n'),
 		);

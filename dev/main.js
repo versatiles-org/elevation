@@ -6,9 +6,9 @@ const BASEMAP_STYLE = 'https://tiles.versatiles.org/assets/styles/colorful/style
 const TILE_SIZE = 512;
 const MAX_ZOOM = 12;
 
-// The contour lines start at zoom 4 and end at 14, as in `contourPipeline`.
+// The contour lines start at zoom 4 and end at 13, as in `contourPipeline`.
 const CONTOUR_MIN_ZOOM = 4;
-const CONTOUR_MAX_ZOOM = 14;
+const CONTOUR_MAX_ZOOM = 13;
 
 // Lines and height labels as the README shows them: neutral over a coloured
 // basemap, labels on major lines only, readable on tilted 3D maps.

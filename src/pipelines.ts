@@ -44,20 +44,20 @@ export function hillshadePipeline(sourceUrl: string): string {
 
 /**
  * The heights of the contour lines at each zoom level, as `zoom:minor/major`
- * in metres. They are `dem_contour`'s defaults up to zoom 14, written out so
+ * in metres. They are `dem_contour`'s defaults up to zoom 13, written out so
  * that a new default in versatiles-rs doesn't change the tileset unnoticed.
  */
-export const CONTOUR_INTERVALS = '4:1000/1000,9:500/1000,10:200/1000,12:100/500,13:50/250,14:20/100';
+export const CONTOUR_INTERVALS = '4:1000/1000,9:500/1000,10:200/1000,12:100/500,13:50/250';
 
 /** The highest zoom level of the contour lines. Mapterhorn's planet ends at 12. */
-export const CONTOUR_LEVEL_MAX = 14;
+export const CONTOUR_LEVEL_MAX = 13;
 
 /**
  * Contour lines as vector tiles: layer `contours`, with the height `ele` in
  * metres and `level` 1 for major lines, 0 for minor ones.
  *
- * `dem_overscale` creates the DEM tiles above zoom 12 that the planet lacks, so
- * that zoom 13 and 14 get their finer intervals instead of being enlarged.
+ * `dem_overscale` creates the DEM tiles for zoom 13 that the planet lacks, so
+ * that zoom 13 gets its finer intervals instead of being enlarged.
  * Mapterhorn's PMTiles carry no tile schema, so it is told the encoding, and
  * its output says what it holds.
  */
