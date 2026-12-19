@@ -26,7 +26,7 @@
     "@versatiles/release-tool": "^2.24.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
-    "maplibre-gl": "^6.22.0",
+    "maplibre-gl": "^6.23.0",
     "prettier": "^3.10.3",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
