@@ -77,27 +77,38 @@ describe('formatProgress', () => {
 		const eta = Date.UTC(2026, 10, 4, 12);
 		const now = eta - (3 * 60 + 23) * 60000;
 		const line = formatProgress({ ...progress, message: 'converting', etaTimestamp: eta }, now);
-		expect(line).toBe('converting: 12.3% (1234/10000 tiles, 56 tiles/s, finished in 3h23m)');
+		expect(line).toBe('converting: 12.3% (1234/10000 tiles, 56 tiles/s, finished in 3.4 hours)');
 	});
 });
 
 describe('formatDuration', () => {
-	it('shows hours and zero-padded minutes', () => {
-		expect(formatDuration(65 * 60000)).toBe('1h05m');
-		expect(formatDuration((98 * 60 + 30) * 60000)).toBe('98h30m');
+	const SECOND = 1000;
+	const MINUTE = 60 * SECOND;
+	const HOUR = 60 * MINUTE;
+	const DAY = 24 * HOUR;
+
+	it('shows only the largest unit, with one decimal place', () => {
+		expect(formatDuration(4 * DAY + 2.5 * HOUR)).toBe('4.1 days');
+		expect(formatDuration(DAY)).toBe('1.0 days');
+		expect(formatDuration(3 * HOUR + 23 * MINUTE)).toBe('3.4 hours');
+		expect(formatDuration(HOUR)).toBe('1.0 hours');
+		expect(formatDuration(12.5 * MINUTE)).toBe('12.5 minutes');
+		expect(formatDuration(MINUTE)).toBe('1.0 minutes');
 	});
 
-	it('leaves out the hours under an hour', () => {
-		expect(formatDuration(45 * 60000)).toBe('45m');
+	it('shows whole seconds under a minute', () => {
+		expect(formatDuration(30.4 * SECOND)).toBe('30 seconds');
+		expect(formatDuration(SECOND)).toBe('1 second');
 	});
 
-	it('rounds up to the minute', () => {
-		expect(formatDuration(1_000)).toBe('1m');
-		expect(formatDuration(59 * 60000 + 1_000)).toBe('1h00m');
+	it('moves to the larger unit instead of rounding up to a full one', () => {
+		expect(formatDuration(59.8 * SECOND)).toBe('1.0 minutes');
+		expect(formatDuration(59.97 * MINUTE)).toBe('1.0 hours');
+		expect(formatDuration(23.97 * HOUR)).toBe('1.0 days');
 	});
 
-	it('shows an ETA in the past as 0m', () => {
-		expect(formatDuration(-90_000)).toBe('0m');
+	it('shows an ETA in the past as 0 seconds', () => {
+		expect(formatDuration(-90 * SECOND)).toBe('0 seconds');
 	});
 });
 

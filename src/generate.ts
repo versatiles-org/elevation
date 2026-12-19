@@ -64,15 +64,23 @@ export function selectTargets(names: string[]): string[] {
 	return [...new Set(names)];
 }
 
-/** A duration in hours and minutes, e.g. `3h23m` or `45m`, rounded up to the minute. */
+/**
+ * A duration in its largest fitting unit, e.g. `4.1 days`, `3.4 hours`,
+ * `45.0 minutes` or `30 seconds`. A value that would round up to a full larger
+ * unit is shown in that one, so there is no `60.0 minutes` or `24.0 hours`.
+ */
 export function formatDuration(milliseconds: number): string {
-	const minutes = Math.max(0, Math.ceil(milliseconds / 60000));
-	const hours = Math.floor(minutes / 60);
-	if (hours === 0) return `${minutes}m`;
-	return `${hours}h${String(minutes % 60).padStart(2, '0')}m`;
+	const round = (n: number): number => Math.round(n * 10) / 10;
+	const seconds = Math.max(0, Math.round(milliseconds / 1000));
+	const minutes = round(seconds / 60);
+	const hours = round(seconds / 3600);
+	if (seconds < 60) return `${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
+	if (minutes < 60) return `${minutes.toFixed(1)} minutes`;
+	if (hours < 24) return `${hours.toFixed(1)} hours`;
+	return `${(seconds / 86400).toFixed(1)} days`;
 }
 
-/** One human-readable progress line, e.g. `12.3% (1234/10000 tiles, 56 tiles/s, finished in 3h23m)`. */
+/** One human-readable progress line, e.g. `12.3% (1234/10000 tiles, 56 tiles/s, finished in 3.4 hours)`. */
 export function formatProgress(progress: ProgressData, now: number = Date.now()): string {
 	const parts = [`${progress.position}/${progress.total} tiles`, `${progress.speed.toFixed(0)} tiles/s`];
 	if (progress.etaTimestamp !== undefined) {
