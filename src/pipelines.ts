@@ -37,7 +37,7 @@ export function hillshadePipeline(sourceUrl: string): string {
 	return pipe(
 		source(sourceUrl),
 		'dem_hillshade encoding=terrarium',
-		'raster_format format=webp quality=70',
+		'raster_format format=avif quality=50 effort=50',
 		"meta_update name='Hillshade' description='Hillshade based on Mapterhorn'",
 	);
 }

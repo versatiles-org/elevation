@@ -15,12 +15,12 @@ describe('elevationPipeline', () => {
 });
 
 describe('hillshadePipeline', () => {
-	it('shades the terrarium DEM and encodes it as lossy WebP', () => {
+	it('shades the terrarium DEM and encodes it as lossy AVIF', () => {
 		expect(hillshadePipeline(URL)).toBe(
 			[
 				"from_container filename='https://example.com/a.pmtiles'",
 				'| dem_hillshade encoding=terrarium',
-				'| raster_format format=webp quality=70',
+				'| raster_format format=avif quality=50 effort=50',
 				"| meta_update name='Hillshade' description='Hillshade based on Mapterhorn'",
 			].join('\n'),
 		);
