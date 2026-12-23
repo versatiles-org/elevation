@@ -16,12 +16,11 @@ function source(sourceUrl: string): string {
 }
 
 /**
- * The credit of the tilesets we compute from the DEM: Mapterhorn's list of its
- * sources, and our own list. The separator is the one versatiles-rs uses when
- * it merges attributions.
+ * The credit of the tilesets we compute from the DEM: our list of sources, which
+ * names Mapterhorn and links to its list. It is the same credit as that of
+ * `satellite-raster`, so a map that shows both can show it once.
  */
-export const DERIVED_ATTRIBUTION =
-	'<a href="https://mapterhorn.com/attribution">© Mapterhorn</a> · <a href="https://versatiles.org/sources/">VersaTiles sources</a>';
+export const DERIVED_ATTRIBUTION = '<a href="https://versatiles.org/sources/">VersaTiles sources</a>';
 
 /**
  * Set the metadata of a tileset that is laid over a basemap. Without
