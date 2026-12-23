@@ -16,6 +16,22 @@ function source(sourceUrl: string): string {
 }
 
 /**
+ * The credit of the tilesets we compute from the DEM: Mapterhorn's list of its
+ * sources, and our own list. The separator is the one versatiles-rs uses when
+ * it merges attributions.
+ */
+export const DERIVED_ATTRIBUTION =
+	'<a href="https://mapterhorn.com/attribution">© Mapterhorn</a> · <a href="https://versatiles.org/sources/">VersaTiles sources</a>';
+
+/**
+ * Set the metadata of a tileset that is laid over a basemap. Without
+ * `type: overlay`, a conversion to MBTiles would label it a `baselayer`.
+ */
+function overlayMeta(name: string, description: string): string {
+	return `meta_update name='${name}' description='${description}' attribution='${DERIVED_ATTRIBUTION}' tilejson_update='{"type":"overlay"}'`;
+}
+
+/**
  * The elevation tiles themselves. They are already quantized terrarium WebP, so
  * they pass through unchanged and only get our metadata.
  */
@@ -38,7 +54,7 @@ export function hillshadePipeline(sourceUrl: string): string {
 		source(sourceUrl),
 		'dem_hillshade encoding=terrarium',
 		'raster_format format=avif quality=50 effort=50',
-		"meta_update name='Hillshade' description='Hillshade based on Mapterhorn'",
+		overlayMeta('Hillshade', 'Hillshade based on Mapterhorn'),
 	);
 }
 
@@ -66,7 +82,7 @@ export function contourPipeline(sourceUrl: string): string {
 		source(sourceUrl),
 		`dem_overscale level_max=${CONTOUR_LEVEL_MAX} encoding=terrarium`,
 		`dem_contour intervals='${CONTOUR_INTERVALS}'`,
-		"meta_update name='Contour lines' description='Contour lines based on Mapterhorn'",
+		overlayMeta('Contour lines', 'Contour lines based on Mapterhorn'),
 	);
 }
 

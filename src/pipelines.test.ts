@@ -21,7 +21,7 @@ describe('hillshadePipeline', () => {
 				"from_container filename='https://example.com/a.pmtiles'",
 				'| dem_hillshade encoding=terrarium',
 				'| raster_format format=avif quality=50 effort=50',
-				"| meta_update name='Hillshade' description='Hillshade based on Mapterhorn'",
+				'| meta_update name=\'Hillshade\' description=\'Hillshade based on Mapterhorn\' attribution=\'<a href="https://mapterhorn.com/attribution">© Mapterhorn</a> · <a href="https://versatiles.org/sources/">VersaTiles sources</a>\' tilejson_update=\'{"type":"overlay"}\'',
 			].join('\n'),
 		);
 	});
@@ -34,7 +34,7 @@ describe('contourPipeline', () => {
 				"from_container filename='https://example.com/a.pmtiles'",
 				'| dem_overscale level_max=13 encoding=terrarium',
 				"| dem_contour intervals='4:1000/1000,9:500/1000,10:200/1000,12:100/500,13:50/250'",
-				"| meta_update name='Contour lines' description='Contour lines based on Mapterhorn'",
+				'| meta_update name=\'Contour lines\' description=\'Contour lines based on Mapterhorn\' attribution=\'<a href="https://mapterhorn.com/attribution">© Mapterhorn</a> · <a href="https://versatiles.org/sources/">VersaTiles sources</a>\' tilejson_update=\'{"type":"overlay"}\'',
 			].join('\n'),
 		);
 	});
