@@ -23,11 +23,11 @@ npm install
 cp .env.example .env   # then set OUTPUT_DIR etc.
 ```
 
-Settings come from `.env` (see [`.env.example`](.env.example)); variables already set in the environment win. Without `OUTPUT_DIR`, containers are written to `data/`.
+Settings come from `.env` (see [`.env.example`](.env.example)); variables already set in the environment win. `OUTPUT_DIR` has no default, so that a planet build never fills a local disk by accident.
 
 | Variable                  | Default                                          | Meaning                                                           |
 | ------------------------- | ------------------------------------------------ | ----------------------------------------------------------------- |
-| `OUTPUT_DIR`              | `data/`                                          | Local directory or `sftp://` URL the containers are written to    |
+| `OUTPUT_DIR`              | none, required                                   | Local directory or `sftp://` URL the containers are written to    |
 | `VERSATILES_SSH_IDENTITY` | SSH agent, then `~/.ssh` keys                    | Private key for `sftp://` outputs, read by versatiles itself      |
 | `VERSATILES_CACHE_DIR`    | in memory                                        | Directory for versatiles' temporary cache; set it for planet runs |
 | `MAPTERHORN_URL`          | `https://download.mapterhorn.com/planet.pmtiles` | The Mapterhorn source                                             |

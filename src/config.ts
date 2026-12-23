@@ -16,8 +16,12 @@ export const DEFAULT_SOURCE_URL = 'https://download.mapterhorn.com/planet.pmtile
  * itself.
  */
 export interface Config {
-	/** Directory or `sftp://` URL the containers are written to. */
-	outputDir: string;
+	/**
+	 * Directory or `sftp://` URL the containers are written to. It has no default:
+	 * a planet build takes days and hundreds of GB, too much to end up on a local
+	 * disk just because a server has no `.env`.
+	 */
+	outputDir?: string;
 	/** The Mapterhorn PMTiles file to read. */
 	sourceUrl: string;
 	/** Port of the `npm run dev` preview server. */
@@ -33,7 +37,7 @@ export function loadEnvFile(path = ENV_FILE): void {
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
 	return {
-		outputDir: nonEmpty(env.OUTPUT_DIR) ?? DATA_DIR,
+		outputDir: nonEmpty(env.OUTPUT_DIR),
 		sourceUrl: nonEmpty(env.MAPTERHORN_URL) ?? DEFAULT_SOURCE_URL,
 		devPort: parsePort(nonEmpty(env.DEV_PORT)),
 	};

@@ -14,8 +14,8 @@ describe('DATA_DIR', () => {
 });
 
 describe('readConfig', () => {
-	it('defaults to data/, the Mapterhorn planet file and port 8080', () => {
-		expect(readConfig({})).toEqual({ outputDir: DATA_DIR, sourceUrl: DEFAULT_SOURCE_URL, devPort: DEFAULT_DEV_PORT });
+	it('defaults to the Mapterhorn planet file and port 8080, but to no output directory', () => {
+		expect(readConfig({})).toEqual({ outputDir: undefined, sourceUrl: DEFAULT_SOURCE_URL, devPort: DEFAULT_DEV_PORT });
 	});
 
 	it('treats blank values as unset', () => {

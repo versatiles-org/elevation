@@ -54,6 +54,15 @@ export function parseZoom(value: string): number {
 	return zoom;
 }
 
+/** Where a target's container goes: `--output` if given, else into `OUTPUT_DIR`. */
+export function resolveOutput(filename: string, output: string | undefined, outputDir: string | undefined): string {
+	if (output !== undefined) return output;
+	if (outputDir === undefined) {
+		throw new Error('OUTPUT_DIR is not set. Set it in .env (see .env.example), or use --output.');
+	}
+	return outputPath(outputDir, filename);
+}
+
 /** The targets named on the command line, or all of them if none are named. */
 export function selectTargets(names: string[]): string[] {
 	if (names.length === 0) return Object.keys(TARGETS);
@@ -138,7 +147,7 @@ function parseCliArgs(): CliArgs {
 		console.log(`Usage: npm run generate -- [target...] [options]
 
 Generates elevation containers from the Mapterhorn DEM and writes them to
-$OUTPUT_DIR (default: data/). Settings are read from .env, see .env.example.
+$OUTPUT_DIR. Settings are read from .env, see .env.example.
 
 Targets: ${Object.keys(TARGETS).join(', ')} (default: all)
 
@@ -192,12 +201,7 @@ export async function main(): Promise<void> {
 		if (problems.length > 0) {
 			throw new Error(`Pipeline "${name}" is invalid:\n  ${problems.join('\n  ')}`);
 		}
-		jobs.push({
-			name,
-			vplPath,
-			output: args.output ?? outputPath(config.outputDir, target.filename),
-			compress: target.compress,
-		});
+		jobs.push({ name, vplPath, filename: target.filename, compress: target.compress });
 	}
 
 	if (args.dryRun) {
@@ -205,7 +209,10 @@ export async function main(): Promise<void> {
 		return;
 	}
 
-	for (const { name, vplPath, output, compress } of jobs) {
+	const outputs = jobs.map(({ filename }) => resolveOutput(filename, args.output, config.outputDir));
+
+	for (const [i, { name, vplPath, compress }] of jobs.entries()) {
+		const output = outputs[i];
 		// versatiles builds the output beside the destination and renames it into
 		// place only once it is complete, locally and over SFTP alike, so a crash
 		// never leaves a corrupt container at the real path.

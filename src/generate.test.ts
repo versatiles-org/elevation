@@ -6,6 +6,7 @@ import {
 	formatProgress,
 	parseBbox,
 	parseZoom,
+	resolveOutput,
 	selectTargets,
 	TARGETS,
 } from './generate.js';
@@ -18,6 +19,21 @@ describe('TARGETS', () => {
 			'hillshade-raster.versatiles',
 			'contour-vector.versatiles',
 		]);
+	});
+});
+
+describe('resolveOutput', () => {
+	it('puts the container into OUTPUT_DIR', () => {
+		expect(resolveOutput('e.versatiles', undefined, 'sftp://u@host:23/in/')).toBe('sftp://u@host:23/in/e.versatiles');
+	});
+
+	it('prefers --output, which needs no OUTPUT_DIR', () => {
+		expect(resolveOutput('e.versatiles', 'dem.versatiles', 'sftp://u@host:23/in/')).toBe('dem.versatiles');
+		expect(resolveOutput('e.versatiles', 'dem.versatiles', undefined)).toBe('dem.versatiles');
+	});
+
+	it('fails without either, instead of filling the local disk', () => {
+		expect(() => resolveOutput('e.versatiles', undefined, undefined)).toThrow('OUTPUT_DIR is not set');
 	});
 });
 
