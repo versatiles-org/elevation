@@ -25,9 +25,11 @@ export const DERIVED_ATTRIBUTION = '<a href="https://versatiles.org/sources/">Ve
 /**
  * Set the metadata of a tileset that is laid over a basemap. Without
  * `type: overlay`, a conversion to MBTiles would label it a `baselayer`.
+ * `schema` is the tile schema, where versatiles can't know it itself.
  */
-function overlayMeta(name: string, description: string): string {
-	return `meta_update name='${name}' description='${description}' attribution='${DERIVED_ATTRIBUTION}' tilejson_update='{"type":"overlay"}'`;
+function overlayMeta(name: string, description: string, schema?: string): string {
+	const meta = `meta_update name='${name}' description='${description}' attribution='${DERIVED_ATTRIBUTION}' tilejson_update='{"type":"overlay"}'`;
+	return schema === undefined ? meta : `${meta} schema='${schema}'`;
 }
 
 /**
@@ -68,6 +70,13 @@ export const CONTOUR_INTERVALS = '4:1000/1000,9:500/1000,10:200/1000,12:100/500,
 export const CONTOUR_LEVEL_MAX = 13;
 
 /**
+ * The tile schema of the contour lines, by which clients recognise them. The
+ * names of the tileset, its layer and the attributes belong to it, see
+ * https://docs.versatiles.org/compendium/specification_feature_tilesets
+ */
+export const CONTOUR_SCHEMA = 'versatiles/contours@1.0';
+
+/**
  * Contour lines as vector tiles: layer `contours`, with the height `ele` in
  * metres and `level` 1 for major lines, 0 for minor ones.
  *
@@ -81,7 +90,7 @@ export function contourPipeline(sourceUrl: string): string {
 		source(sourceUrl),
 		`dem_overscale level_max=${CONTOUR_LEVEL_MAX} encoding=terrarium`,
 		`dem_contour intervals='${CONTOUR_INTERVALS}'`,
-		overlayMeta('Contour lines', 'Contour lines based on Mapterhorn'),
+		overlayMeta('Contour lines', 'Contour lines based on Mapterhorn', CONTOUR_SCHEMA),
 	);
 }
 
