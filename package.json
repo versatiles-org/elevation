@@ -23,7 +23,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
-    "@versatiles/release-tool": "^2.24.0",
+    "@versatiles/release-tool": "^3.0.1",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "maplibre-gl": "^6.23.0",
